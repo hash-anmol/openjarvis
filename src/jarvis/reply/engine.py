@@ -212,6 +212,27 @@ def run_reply_engine(db: "Database", cfg, tts: Optional["TextToSpeech"],
 
                         if name:
                             return name, (args if isinstance(args, dict) else {}), tool_call_id
+                
+                # Fallback: Parse tool calls from text content (common with OpenRouter models)
+                content = msg.get("content", "")
+                if isinstance(content, str) and "tool_calls" in content:
+                    try:
+                        # Try to extract JSON from content
+                        import re
+                        json_match = re.search(r'\{[\s\S]*"tool_calls"[\s\S]*\}', content)
+                        if json_match:
+                            parsed = json.loads(json_match.group())
+                            if isinstance(parsed.get("tool_calls"), list) and len(parsed["tool_calls"]) > 0:
+                                first = parsed["tool_calls"][0]
+                                if isinstance(first.get("function"), dict):
+                                    func = first["function"]
+                                    name = str(func.get("name", "")).strip()
+                                    args = func.get("arguments", {})
+                                    tool_call_id = first.get("id", f"call_{uuid.uuid4().hex[:8]}")
+                                    if name:
+                                        return name, (args if isinstance(args, dict) else {}), tool_call_id
+                    except (json.JSONDecodeError, KeyError):
+                        pass
         except Exception:
             pass
         return None, None, None

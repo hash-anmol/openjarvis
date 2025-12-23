@@ -1,13 +1,14 @@
 {
   "db_path": "~/.local/share/jarvis/jarvis.db",
   "sqlite_vss_path": null,
-  "ollama_base_url": "http://127.0.0.1:11434",
+  "_comment_llm": "By default, Jarvis uses OpenRouter for fast cloud-based AI. To use local Ollama instead, change ollama_base_url to 'http://127.0.0.1:11434' and set a local model like 'llama3:8b'",
+  "ollama_base_url": "https://openrouter.ai/api/v1",
   "ollama_embed_model": "nomic-embed-text",
-  "ollama_chat_model": "gpt-oss:20b",
-  "llm_chat_timeout_sec": 180.0,
-  "llm_tools_timeout_sec": 300.0,
-  "llm_multi_step_timeout_sec": 600.0,
-  "llm_embedding_timeout_sec": 60.0,
+  "ollama_chat_model": "x-ai/grok-4.1-fast",
+  "llm_chat_timeout_sec": 60.0,
+  "llm_tools_timeout_sec": 120.0,
+  "llm_multi_step_timeout_sec": 300.0,
+  "llm_embedding_timeout_sec": 30.0,
   "llm_profile_select_timeout_sec": 30.0,
   "active_profiles": [
     "developer",
@@ -84,5 +85,6 @@
   "location_ip_address": null,
   "location_auto_detect": true,
   "web_search_enabled": true,
-  "mcps": {}
+  "mcps": {},
+  "voice_debug": false
 }

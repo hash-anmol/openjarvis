@@ -164,13 +164,13 @@ def get_default_config() -> Dict[str, Any]:
         "db_path": _default_db_path(),
         "sqlite_vss_path": None,
 
-        # LLM & AI Models
-        "ollama_base_url": "http://127.0.0.1:11434",
+        # LLM & AI Models (default: OpenRouter cloud API for fastest responses)
+        "ollama_base_url": "https://openrouter.ai/api/v1",
         "ollama_embed_model": "nomic-embed-text",
-        "ollama_chat_model": "gpt-oss:20b",
-        "llm_chat_timeout_sec": 180.0,
-        "llm_tools_timeout_sec": 300.0,
-        "llm_embedding_timeout_sec": 60.0,
+        "ollama_chat_model": "x-ai/grok-4.1-fast",
+        "llm_chat_timeout_sec": 60.0,
+        "llm_tools_timeout_sec": 120.0,
+        "llm_embedding_timeout_sec": 30.0,
         "llm_profile_select_timeout_sec": 30.0,
 
         # Profiles & Behavior
@@ -294,8 +294,12 @@ def load_settings() -> Settings:
     merged: Dict[str, Any] = {**defaults, **cfg_json}
 
     # Build Settings. Only debug comes from env vars.
-    # Debug toggles (env only): voice_debug
-    voice_debug = os.environ.get("JARVIS_VOICE_DEBUG", "0") == "1"
+    # Debug toggles: env var takes precedence, but also respect JSON config
+    voice_debug_env = os.environ.get("JARVIS_VOICE_DEBUG")
+    if voice_debug_env is not None:
+        voice_debug = voice_debug_env == "1"
+    else:
+        voice_debug = bool(merged.get("voice_debug", False))
 
     # Normalize/convert fields
     db_path = str(merged.get("db_path") or _default_db_path())

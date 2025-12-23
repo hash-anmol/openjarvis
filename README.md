@@ -1,6 +1,6 @@
 # Jarvis
 
-Your AI assistant that never forgets and runs 100% privately on your computer. Leave it on 24/7 - it learns your preferences, helps with code, manages your health goals, searches the web, and connects to any tool via MCP servers (e.g. home automation). No subscriptions, no cloud, just say "Jarvis" and talk naturally.
+Your AI voice assistant that never forgets. Leave it on 24/7 - it learns your preferences, helps with code, manages your health goals, searches the web, and connects to any tool via MCP servers (e.g. home automation). Just say "Jarvis" and talk naturally.
 
 ---
 
@@ -20,10 +20,11 @@ Your AI assistant that never forgets and runs 100% privately on your computer. L
 - Real-time awareness (knows current time, location, etc.)
 - Switches personalities automatically (developer/business/life coach)
 
-### 🔒 **Your data never leaves your machine**
-- 100% offline AI - no OpenAI, no Google, no cloud
-- Automatic redaction of sensitive info
-- Free forever - no accounts, no limits
+### 🔒 **Privacy-first design**
+- Voice transcription runs 100% locally (Whisper on-device)
+- Only your commands are sent to the LLM - never raw audio
+- Automatic redaction of sensitive info (emails, passwords, tokens)
+- Optional: Run 100% offline with local Ollama models
 
 ### ⚡ **Just works**
 - Install once, run forever
@@ -141,13 +142,26 @@ Want me to help you run a database query to check for null emails, or would you 
 
 ## Quick Install (5 minutes)
 
-### 1. Install Ollama
-Download from [ollama.com/download](https://ollama.com/download)
+### 1. Get an OpenRouter API Key (Free)
 
-### 2. Get the AI models
+Sign up at [openrouter.ai/keys](https://openrouter.ai/keys) and create an API key.
+
+### 2. Install System Dependencies
+
+**Mac:**
 ```bash
-ollama pull gpt-oss:20b
-ollama pull nomic-embed-text
+brew install pkg-config ffmpeg@6
+brew link ffmpeg@6 --force
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo apt install portaudio19-dev ffmpeg python3-dev python3-venv
+```
+
+**Linux (Fedora/RHEL):**
+```bash
+sudo dnf install portaudio-devel ffmpeg python3-devel
 ```
 
 ### 3. Install Jarvis
@@ -157,6 +171,13 @@ ollama pull nomic-embed-text
 git clone https://github.com/isair/jarvis.git
 cd jarvis
 bash scripts/run_macos.sh
+```
+
+**Linux:**
+```bash
+git clone https://github.com/isair/jarvis.git
+cd jarvis
+bash scripts/run_linux.sh
 ```
 
 **Windows (Recommended - with Micromamba):**
@@ -174,28 +195,53 @@ pwsh -ExecutionPolicy Bypass -File scripts\run_windows.ps1
 ```powershell
 # Install Visual C++ Build Tools first from:
 # https://visualstudio.microsoft.com/visual-cpp-build-tools/
-# (Select "Desktop development with C++" workload)
+# (Select "Desktop development with C++\" workload)
 
 git clone https://github.com/isair/jarvis.git
 cd jarvis
 pwsh -ExecutionPolicy Bypass -File scripts\run_windows.ps1
 ```
 
-**Linux:**
+The first run will prompt you for your OpenRouter API key. Done! Say "Jarvis" and start talking.
+
+---
+
+<details>
+<summary><strong>Alternative: Use Local Ollama (100% Offline)</strong></summary>
+
+If you prefer fully offline operation, you can use Ollama instead of OpenRouter:
+
+### 1. Install Ollama
+Download from [ollama.com/download](https://ollama.com/download)
+
+### 2. Get the AI models
 ```bash
-git clone https://github.com/isair/jarvis.git
-cd jarvis
-bash scripts/run_linux.sh
+ollama pull llama3:8b
+ollama pull nomic-embed-text
 ```
 
-Done! Say "Jarvis" and start talking.
+### 3. Update your config
+
+After running the setup script once, edit `~/.config/jarvis/config.json`:
+```json
+{
+  "ollama_base_url": "http://127.0.0.1:11434",
+  "ollama_chat_model": "llama3:8b"
+}
+```
+
+**Note:** Local models require more RAM (16GB minimum) and responses will be slower without a GPU.
+
+</details>
+
+---
 
 ## System Requirements
 
 - **Computer**: Mac, Windows, or Linux from the last 5 years
-- **Memory**: 16GB RAM minimum
-- **Storage**: 20GB free space
-- **GPU**: Recommended for speed (works without, just slower)
+- **Memory**: 8GB RAM minimum (16GB for local Ollama)
+- **Storage**: 5GB free space (20GB for local Ollama models)
+- **Internet**: Required for OpenRouter (not needed for local Ollama)
 
 ## Features at a Glance
 
@@ -572,20 +618,32 @@ Unlike ChatGPT or Gemini, Jarvis with these integrations can:
 - Check microphone permissions
 - Speak clearly after saying "Jarvis"
 
-**Responses are slow**
-- Switch to smaller model: `ollama pull llama3:8b`
-- Add to config: `{"ollama_chat_model": "llama3:8b"}`
+**OpenRouter API errors**
+- Verify your API key is correct in the `.env` file
+- Check your OpenRouter account has credits
+- Try a different model in config (e.g., `google/gemma-2-9b-it:free`)
+
+**Build errors (Mac)**
+- Install system dependencies: `brew install pkg-config ffmpeg@6 && brew link ffmpeg@6 --force`
+
+**Build errors (Linux)**
+- Install system dependencies: `sudo apt install portaudio19-dev ffmpeg python3-dev python3-venv`
 
 **Windows build errors**
 - Use the Micromamba installation method (recommended)
 - Or install [Visual C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
 
+**Responses are slow (with local Ollama)**
+- Switch to smaller model: `ollama pull llama3:8b`
+- Consider using OpenRouter for faster cloud-based responses
+
 ## Privacy & Storage
 
-- **100% offline** - No cloud services required
-- **Auto-redaction** - Emails, tokens, passwords automatically removed
-- **Local storage** - Everything in `~/.local/share/jarvis`
-- **Your control** - Delete anytime, export anytime
+- **Voice stays local** - Whisper transcription runs entirely on your device
+- **Only text sent** - Raw audio is never uploaded, only transcribed commands
+- **Auto-redaction** - Emails, tokens, passwords automatically removed before sending
+- **Local storage** - All data in `~/.local/share/jarvis`
+- **Optional offline** - Use local Ollama for 100% offline operation
 
 ## Quick Harden (Stay 100% Offline)
 
